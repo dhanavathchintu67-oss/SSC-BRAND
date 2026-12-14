@@ -1,0 +1,6 @@
+{
+  "name": "SSC BRAND",
+  "description": "Shop Smart. Shop SSC. Multi-vendor e-commerce marketplace with Buyer, Seller, and Admin accounts powered by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

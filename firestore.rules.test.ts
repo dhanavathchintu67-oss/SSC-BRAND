@@ -1,0 +1,121 @@
+/**
+ * Phase 0 Payload-First Security Test Suite Blueprint for SSC BRAND.
+ * Verifies the "Dirty Dozen" adversarial payloads against firestore.rules
+ * when executed with @firebase/rules-unit-testing against the Firebase Emulator.
+ */
+export const DIRTY_DOZEN_PAYLOADS = [
+  {
+    name: '01_self_admin_escalation',
+    path: 'users/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      uid: 'attacker_uid',
+      displayName: 'Attacker',
+      role: 'admin',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '02_role_mutation_update',
+    path: 'users/buyer_uid',
+    operation: 'update',
+    auth: { uid: 'buyer_uid', email_verified: true },
+    payload: { role: 'seller' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '03_unverified_email_product_create',
+    path: 'products/prod_1',
+    operation: 'create',
+    auth: { uid: 'seller_uid', email_verified: false },
+    payload: { id: 'prod_1', sellerId: 'seller_uid', title: 'Unverified Product' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '04_self_approve_seller',
+    path: 'sellers/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      uid: 'attacker_uid',
+      storeName: 'Fake Approved Store',
+      tagline: 'Test',
+      categoryFocus: 'Electronics',
+      status: 'approved',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '05_cross_seller_product_spoof',
+    path: 'products/prod_hijack',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      id: 'prod_hijack',
+      sellerId: 'victim_seller_uid',
+      title: 'Hijacked Listing',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '06_ghost_field_shadow_update',
+    path: 'products/prod_1',
+    operation: 'update',
+    auth: { uid: 'seller_uid', email_verified: true },
+    payload: { title: 'Updated', isVerifiedOverride: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '07_pii_private_profile_read',
+    path: 'users/victim_uid/private/profile',
+    operation: 'get',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '08_unfiltered_orders_list_scrape',
+    path: 'orders',
+    operation: 'list',
+    auth: { uid: 'buyer_uid', email_verified: true },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '09_spoofed_order_status_on_create',
+    path: 'orders/order_spoof',
+    operation: 'create',
+    auth: { uid: 'buyer_uid', email_verified: true },
+    payload: {
+      id: 'order_spoof',
+      buyerId: 'buyer_uid',
+      status: 'delivered',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10_terminal_order_reopen',
+    path: 'orders/order_cancelled',
+    operation: 'update',
+    auth: { uid: 'seller_uid', email_verified: true },
+    payload: { status: 'confirmed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11_id_poisoning_oversized',
+    path: `products/${'x'.repeat(200)}`,
+    operation: 'create',
+    auth: { uid: 'seller_uid', email_verified: true },
+    payload: { id: 'x'.repeat(200), sellerId: 'seller_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12_client_timestamp_forgery',
+    path: 'products/prod_backdated',
+    operation: 'create',
+    auth: { uid: 'seller_uid', email_verified: true },
+    payload: { id: 'prod_backdated', createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+] as const;
